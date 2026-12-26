@@ -1,0 +1,131 @@
+{
+  "info": {
+    "_postman_id": "f2c4e4c7-3c1e-4bb7-a087-8e9b6c6d4b21",
+    "name": "Streaming Platform API",
+    "description": "CRUD tests for the series_films resource. Run the requests in order to create, read, update, and delete a test record.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('API returns HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('API reports success', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "2. Get All Series Films",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/series-films?page=1&limit=10&sort_by=created_at&sort_order=desc"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('List returns HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Response has data array and pagination', function () { var body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.be.an('object'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "3. Create Series Film",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Test Movie\",\n  \"content_type\": \"movie\",\n  \"synopsis\": \"A temporary record created to test the streaming platform API.\",\n  \"release_year\": 2026,\n  \"age_rating\": \"13+\",\n  \"poster_url\": \"https://example.com/postman-poster.jpg\",\n  \"trailer_url\": \"https://example.com/postman-trailer.mp4\",\n  \"publication_status\": \"draft\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/series-films"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Create returns HTTP 201', function () { pm.response.to.have.status(201); });",
+            "var body = pm.response.json();",
+            "pm.test('Created record has an ID', function () { pm.expect(body.data.id).to.exist; });",
+            "if (body.data && body.data.id) { pm.environment.set('createdSeriesFilmId', String(body.data.id)); }"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "4. Get Created Series Film",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/series-films/{{createdSeriesFilmId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Read created record returns HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('The returned ID matches the created ID', function () { pm.expect(String(pm.response.json().data.id)).to.eql(pm.environment.get('createdSeriesFilmId')); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "5. Patch Created Series Film",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"synopsis\": \"Updated from the Postman PATCH request.\",\n  \"publication_status\": \"published\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/series-films/{{createdSeriesFilmId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Patch returns HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Updated values are returned', function () { var body = pm.response.json(); pm.expect(body.data.publication_status).to.eql('published'); pm.expect(body.data.synopsis).to.eql('Updated from the Postman PATCH request.'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "6. Delete Created Series Film",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/series-films/{{createdSeriesFilmId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Delete returns HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Delete response reports success', function () { pm.expect(pm.response.json().success).to.eql(true); });",
+            "pm.environment.unset('createdSeriesFilmId');"
+          ]
+        }
+      }]
+    }
+  ]
+}
