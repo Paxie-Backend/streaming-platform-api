@@ -15,6 +15,9 @@ This starter implements CRUD for the `series_films` table:
 
 The SQL schema is included in `database/streaming_platform_schema.sql` and should match the database created in Mission 1.
 
+<img width="1119" height="1182" alt="diagram-erd-streaming-platform drawio" src="https://github.com/user-attachments/assets/e0855965-aa88-4028-83df-f164359c8050" />
+
+
 ## Technology
 
 - Node.js 24 LTS or newer (Node.js 26 is Active LTS as of December 2026).
